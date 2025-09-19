@@ -69,8 +69,7 @@ public abstract class LivingEntityMixin extends Entity {
 
                 // Do the usual Totem stuff
                 entity.setHealth(entity.getMaxHealth());
-                entity.clearStatusEffects();
-                entity.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 4));
+                entity.addStatusEffect(new StatusEffectInstance(StatusEffects.INSTANT_HEALTH, 60, 4));
                 entity.getWorld().sendEntityStatus(this, (byte)160);
                 cir.setReturnValue(true);
 

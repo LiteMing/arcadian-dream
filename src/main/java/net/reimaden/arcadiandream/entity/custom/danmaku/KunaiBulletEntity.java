@@ -9,12 +9,16 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.World;
 import net.reimaden.arcadiandream.entity.ModEntities;
 import net.reimaden.arcadiandream.item.ModItems;
 
 public class KunaiBulletEntity extends BaseBulletEntity {
+
+    private int hitCount = 0;
+    private static final int MAX_HITS = 3;
 
     public KunaiBulletEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
         super(entityType, world);
@@ -31,6 +35,18 @@ public class KunaiBulletEntity extends BaseBulletEntity {
     @Override
     protected Item getDefaultItem() {
         return ModItems.KUNAI_SHOT;
+    }
+
+    @Override
+    protected void onEntityHit(EntityHitResult entityHitResult) {
+        super.onEntityHit(entityHitResult);
+
+        if (getWorld().isClient()) return;
+
+        hitCount++;
+        if (hitCount >= MAX_HITS) {
+            discardBullet();
+        }
     }
 
     @Override

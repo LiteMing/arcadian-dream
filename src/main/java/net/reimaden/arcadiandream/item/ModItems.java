@@ -45,7 +45,7 @@ public class ModItems {
     public static final Item MAX_POINT_ITEM = registerItem("max_point_item", new Item(new FabricItemSettings()));
     public static final Item BOMB_ITEM = registerItem("bomb_item", new BombItem(new FabricItemSettings().maxCount(8).rarity(Rarity.UNCOMMON)));
     public static final Item LIFE_FRAGMENT = registerItem("life_fragment", new Item(new FabricItemSettings()));
-    public static final Item EXTEND_ITEM = registerItem("extend_item", new ExtendItem(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item EXTEND_ITEM = registerItem("extend_item", new ExtendItem(new FabricItemSettings().maxCount(8).rarity(Rarity.UNCOMMON)));
     public static final Item STAR_ITEM = registerItem("star_item", new Item(new FabricItemSettings()));
     public static final Item FAITH_ITEM = registerItem("faith_item", new Item(new FabricItemSettings()));
     public static final Item TIME_ORB = registerItem("time_orb", new Item(new FabricItemSettings().rarity(Rarity.RARE)));

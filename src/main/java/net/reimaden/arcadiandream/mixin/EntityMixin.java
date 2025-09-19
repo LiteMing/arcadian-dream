@@ -24,11 +24,7 @@ public abstract class EntityMixin implements IEntityDataSaver {
     @Unique
     private NbtCompound arcadiandream$persistentData;
 
-    @ModifyExpressionValue(method = "updateMovementInFluid", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/Vec3d;length()D", ordinal = 0))
-    private double arcadiandream$preventPushFromFluids(double original) {
-        Entity entity = ((Entity) (Object) this);
-        return original * (entity instanceof BaseBulletEntity ? 0 : 1);
-    }
+
 
     @Override
     public NbtCompound arcadiandream$getPersistentData() {

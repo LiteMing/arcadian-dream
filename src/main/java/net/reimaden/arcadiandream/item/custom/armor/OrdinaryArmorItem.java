@@ -36,16 +36,16 @@ import java.util.function.Supplier;
 public class OrdinaryArmorItem extends ArmorItem implements GeoItem {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final Supplier<Object> renderProvider = GeoItem.makeRenderer(this);
+    // 修改: 移除了使用 GeoItem.makeRenderer(this) 的方式
+    private final Supplier<Object> renderProvider = this::createRenderProvider;
 
     public OrdinaryArmorItem(ArmorMaterial material, Type type, Settings settings) {
         super(material, type, settings);
     }
 
-    @SuppressWarnings("unchecked")
-    @Override
-    public void createRenderer(Consumer<Object> consumer) {
-        consumer.accept(new RenderProvider() {
+    // 新增方法: 创建自定义的 RenderProvider
+    private Object createRenderProvider() {
+        return new RenderProvider() {
             private GeoArmorRenderer<OrdinaryArmorItem> renderer;
 
             @Override
@@ -57,7 +57,12 @@ public class OrdinaryArmorItem extends ArmorItem implements GeoItem {
 
                 return renderer;
             }
-        });
+        };
+    }
+
+    @Override
+    public void createRenderer(Consumer<Object> consumer) {
+        consumer.accept(this.renderProvider.get());
     }
 
     @Override

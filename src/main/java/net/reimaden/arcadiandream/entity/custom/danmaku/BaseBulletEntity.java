@@ -82,9 +82,11 @@ public class BaseBulletEntity extends ThrownItemEntity {
         world.addParticle(ParticleTypes.SNOWFLAKE, entity.getX() - xOffset, entity.getY() + entity.getHeight() / 2 - yOffset, entity.getZ() - zOffset, 0, 0, 0);
     }
 
-    private void discardBullet() {
+    void discardBullet() {
         discard();
-        despawnParticle((ServerWorld) getWorld());
+        if (!getWorld().isClient()) {
+            despawnParticle((ServerWorld) getWorld());
+        }
     }
 
     @Override
