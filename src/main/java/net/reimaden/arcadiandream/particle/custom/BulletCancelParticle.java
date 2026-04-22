@@ -5,8 +5,6 @@
 
 package net.reimaden.arcadiandream.particle.custom;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DefaultParticleType;
@@ -55,7 +53,6 @@ public class BulletCancelParticle extends SpriteBillboardParticle {
         return 240;
     }
 
-    @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<DefaultParticleType> {
         private final SpriteProvider sprites;
 

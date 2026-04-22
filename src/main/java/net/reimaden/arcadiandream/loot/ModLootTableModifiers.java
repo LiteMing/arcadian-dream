@@ -5,6 +5,7 @@
 
 package net.reimaden.arcadiandream.loot;
 
+import net.fabricmc.fabric.api.loot.v2.FabricLootTableBuilder;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.minecraft.block.Block;
 import net.minecraft.loot.LootPool;
@@ -50,13 +51,13 @@ public class ModLootTableModifiers {
             LootTables.STRONGHOLD_CORRIDOR_CHEST
     };
 
-    // A loot pool that is used across multiple tables
-    private static final LootPool EXTRA_LOOT_POOL = LootPool.builder()
+    // In the newer fabric-loot-api-v2 bundled with FFAPI, LootTable.Builder#pool accepts
+    // LootPool.Builder rather than the built LootPool. Keep this pool as a reusable Builder.
+    private static final LootPool.Builder EXTRA_LOOT_POOL = LootPool.builder()
             .rolls(ConstantLootNumberProvider.create(1))
             .conditionally(RandomChanceLootCondition.builder(0.05f))
             .with(ItemEntry.builder(ModItems.TIME_ORB).weight(50))
-            .with(ItemEntry.builder(ModItems.FOLDING_CHAIR).weight(50))
-            .build();
+            .with(ItemEntry.builder(ModItems.FOLDING_CHAIR).weight(50));
 
     private static final LootCondition.Builder NEEDS_FROZEN_OCEAN_BIOME = LocationCheckLootCondition.builder(LocationPredicate.Builder.create().biome(BiomeKeys.FROZEN_OCEAN));
     private static final LootCondition.Builder NEEDS_DEEP_FROZEN_OCEAN_BIOME = LocationCheckLootCondition.builder(LocationPredicate.Builder.create().biome(BiomeKeys.DEEP_FROZEN_OCEAN));
@@ -74,13 +75,13 @@ public class ModLootTableModifiers {
                         .conditionally(RandomChanceLootCondition.builder(0.25f))
                         .with(ItemEntry.builder(ModItems.DRAGON_GEM))
                         .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 2.0f)));
-                tableBuilder.pool(poolBuilderDragonGem.build());
+                tableBuilder.pool(poolBuilderDragonGem);
                 poolBuilderUpgrade
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(0.1f))
                         .with(ItemEntry.builder(ModItems.HIHIIROKANE_UPGRADE_SMITHING_TEMPLATE))
                         .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 2.0f)));
-                tableBuilder.pool(poolBuilderUpgrade.build());
+                tableBuilder.pool(poolBuilderUpgrade);
             }
 
             for (Map.Entry<RegistryKey<Block>, Block> entry : Registries.BLOCK.getEntrySet()) {
@@ -92,7 +93,7 @@ public class ModLootTableModifiers {
                             .with(ItemEntry.builder(ModItems.HEAVENLY_PEACH))
                             .conditionally(MatchToolLootCondition.builder(ItemPredicate.Builder.create().items(ModItems.HISOU_SWORD)))
                             .conditionally(LocationCheckLootCondition.builder(LocationPredicate.Builder.create().y(NumberRange.FloatRange.atLeast(PEACH_HEIGHT))));
-                    tableBuilder.pool(poolBuilder.build());
+                    tableBuilder.pool(poolBuilder);
                     break;
                 }
             }
@@ -107,10 +108,10 @@ public class ModLootTableModifiers {
 
             // Fishing
             if (LootTables.FISHING_FISH_GAMEPLAY.equals(id)) {
-                tableBuilder.modifyPools(builder -> builder.with(ItemEntry.builder(ModItems.LAMPREY).weight(12)));
+                ((FabricLootTableBuilder) tableBuilder).modifyPools(builder -> builder.with(ItemEntry.builder(ModItems.LAMPREY).weight(12)));
             }
             if (LootTables.FISHING_TREASURE_GAMEPLAY.equals(id)) {
-                tableBuilder.modifyPools(builder -> builder.with(ItemEntry.builder(ModItems.LIFE_FRAGMENT)));
+                ((FabricLootTableBuilder) tableBuilder).modifyPools(builder -> builder.with(ItemEntry.builder(ModItems.LIFE_FRAGMENT)));
             }
 
             // Pattern templates
@@ -123,14 +124,14 @@ public class ModLootTableModifiers {
                             .rolls(ConstantLootNumberProvider.create(1))
                             .conditionally(RandomChanceLootCondition.builder(TEMPLATE_CHANCE_ALT))
                             .with(ItemEntry.builder(ModItems.SPREAD_PATTERN_TEMPLATE));
-                    tableBuilder.pool(poolBuilderTemplate.build());
+                    tableBuilder.pool(poolBuilderTemplate);
                     // Enchanted Ice in iceberg shipwrecks
                     poolBuilderIce
                             .rolls(ConstantLootNumberProvider.create(1))
                             .conditionally(RandomChanceLootCondition.builder(ENCHANTED_ICE_CHANCE))
                             .conditionally(NEEDS_FROZEN_OCEAN_BIOME.or(NEEDS_DEEP_FROZEN_OCEAN_BIOME))
                             .with(ItemEntry.builder(ModItems.ENCHANTED_ICE));
-                    tableBuilder.pool(poolBuilderIce.build());
+                    tableBuilder.pool(poolBuilderIce);
                     break;
                 }
             }
@@ -139,28 +140,28 @@ public class ModLootTableModifiers {
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(TEMPLATE_CHANCE))
                         .with(ItemEntry.builder(ModItems.RAY_PATTERN_TEMPLATE));
-                tableBuilder.pool(poolBuilder.build());
+                tableBuilder.pool(poolBuilder);
             }
             if (LootTables.NETHER_BRIDGE_CHEST.equals(id)) {
                 poolBuilder
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(TEMPLATE_CHANCE))
                         .with(ItemEntry.builder(ModItems.RING_PATTERN_TEMPLATE));
-                tableBuilder.pool(poolBuilder.build());
+                tableBuilder.pool(poolBuilder);
             }
             if (LootTables.ANCIENT_CITY_CHEST.equals(id)) {
                 poolBuilder
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(TEMPLATE_CHANCE))
                         .with(ItemEntry.builder(ModItems.ARC_PATTERN_TEMPLATE));
-                tableBuilder.pool(poolBuilder.build());
+                tableBuilder.pool(poolBuilder);
             }
             if (LootTables.ABANDONED_MINESHAFT_CHEST.equals(id)) {
                 poolBuilder
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(TEMPLATE_CHANCE))
                         .with(ItemEntry.builder(ModItems.DOUBLE_PATTERN_TEMPLATE));
-                tableBuilder.pool(poolBuilder.build());
+                tableBuilder.pool(poolBuilder);
             }
             for (Identifier matchingId : TRIPLE_PATTERN_STRUCTURES) {
                 if (matchingId.equals(id)) {
@@ -168,7 +169,7 @@ public class ModLootTableModifiers {
                             .rolls(ConstantLootNumberProvider.create(1))
                             .conditionally(RandomChanceLootCondition.builder(TEMPLATE_CHANCE_ALT))
                             .with(ItemEntry.builder(ModItems.TRIPLE_PATTERN_TEMPLATE));
-                    tableBuilder.pool(poolBuilder.build());
+                    tableBuilder.pool(poolBuilder);
                     break;
                 }
             }
@@ -178,14 +179,14 @@ public class ModLootTableModifiers {
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(ENCHANTED_ICE_CHANCE))
                         .with(ItemEntry.builder(ModItems.ENCHANTED_ICE));
-                tableBuilder.pool(poolBuilder.build());
+                tableBuilder.pool(poolBuilder);
             }
             if (LootTables.ANCIENT_CITY_ICE_BOX_CHEST.equals(id)) {
                 poolBuilder
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(ENCHANTED_ICE_CHANCE))
                         .with(ItemEntry.builder(ModItems.ENCHANTED_ICE));
-                tableBuilder.pool(poolBuilder.build());
+                tableBuilder.pool(poolBuilder);
             }
         });
     }

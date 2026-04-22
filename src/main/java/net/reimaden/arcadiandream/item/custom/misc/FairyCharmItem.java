@@ -5,11 +5,8 @@
 
 package net.reimaden.arcadiandream.item.custom.misc;
 
-import dev.emi.trinkets.api.TrinketItem;
 import net.minecraft.client.item.TooltipContext;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Equipment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
@@ -24,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class FairyCharmItem extends TrinketItem implements Equipment {
+public class FairyCharmItem extends ArcadianCurioItem {
 
     public FairyCharmItem(Settings settings) {
         super(settings);
@@ -82,10 +79,5 @@ public class FairyCharmItem extends TrinketItem implements Equipment {
         tooltip.add(Text.translatable(Util.createTranslationKey("item", new Identifier(ArcadianDream.MOD_ID, "fairy_charm.tooltip." + translationKey))));
 
         super.appendTooltip(stack, world, tooltip, context);
-    }
-
-    @Override
-    public EquipmentSlot getSlotType() {
-        return EquipmentSlot.MAINHAND;
     }
 }

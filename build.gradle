@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version '1.3-SNAPSHOT'
+	id 'dev.architectury.loom' version '1.5.391'
 	id 'maven-publish'
 }
 
@@ -10,11 +10,37 @@ archivesBaseName = project.archives_base_name
 version = project.mod_version
 group = project.maven_group
 
+loom {
+	silentMojangMappingsLicense()
+	forge {
+		mixinConfig "arcadiandream.mixins.json"
+	}
+}
+
 remapJar {
-	archiveAppendix.set("${project.minecraft_version}")
+	archiveAppendix.set("${project.minecraft_version}-forge")
 }
 
 repositories {
+	maven {
+		name = 'Forge'
+		url = 'https://maven.minecraftforge.net/'
+	}
+	maven {
+		name = 'Fabric'
+		url = 'https://maven.fabricmc.net/'
+	}
+	maven {
+		name = 'Architectury'
+		url = 'https://maven.architectury.dev/'
+	}
+	maven {
+		name = 'Modrinth'
+		url = 'https://api.modrinth.com/maven'
+		content {
+			includeGroup 'maven.modrinth'
+		}
+	}
 	maven {
 		name = "TerraformersMC"
 		url = "https://maven.terraformersmc.com/releases/"
@@ -45,74 +71,128 @@ repositories {
 	maven {
 		url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
 	}
+	maven {
+		name = 'Curios'
+		url = 'https://maven.theillusivec4.top/'
+	}
+}
+
+// Dedicated configuration used only to fetch the raw Forgified Fabric API jar so we can
+// extract its JIJ'd Fabric API modules for compile-time. Kept separate from loom's
+// mod configurations so loom doesn't try to remap this copy.
+configurations {
+	ffapiRaw
+	geckolibRaw
 }
 
 dependencies {
-	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	forge "net.minecraftforge:forge:${project.forge_version}"
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	// Forgified Fabric API at runtime on Forge (bundles Fabric API modules via JIJ)
+	modRuntimeOnly "maven.modrinth:forgified-fabric-api:${project.forgified_fabric_api_version}"
+	// Raw FFAPI copy used to populate libs/ffapi below
+	ffapiRaw "maven.modrinth:forgified-fabric-api:${project.forgified_fabric_api_version}"
+	// Fabric loader exposes ModInitializer/ClientModInitializer/EnvType/Environment at compile time
+	compileOnly "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	// Libraries
-	// https://github.com/emilyploszaj/trinkets
-	modImplementation "dev.emi:trinkets:${project.trinkets_version}"
+	modCompileOnly "top.theillusivec4.curios:curios-forge:${project.curios_version}:api"
+	modRuntimeOnly "top.theillusivec4.curios:curios-forge:${project.curios_version}"
 
-	// https://github.com/shedaniel/RoughlyEnoughItems
-	modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}"
-	modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${project.rei_version}"
-	// modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
+	// Forge runtime cannot load owo's Fabric-only mod metadata, so keep it compile-only.
+	compileOnly "io.wispforest:owo-lib:${project.owo_version}"
 
-	// https://github.com/mezz/JustEnoughItems
-	modCompileOnly("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") {exclude group: "mezz.jei"}
-	// modRuntimeOnly("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}")
+	modApi "com.github.Virtuoel:Pehkui:${pehkui_version}"
 
-	// https://github.com/emilyploszaj/emi
-	modCompileOnly "dev.emi:emi-fabric:${project.emi_version}:api"
-	modLocalRuntime "dev.emi:emi-fabric:${project.emi_version}"
+	modImplementation "software.bernie.geckolib:geckolib-forge-${project.minecraft_version}:${project.geckolib_version}"
+	geckolibRaw "software.bernie.geckolib:geckolib-forge-${project.minecraft_version}:${project.geckolib_version}"
 
-	// https://github.com/wisp-forest/owo-lib
-	annotationProcessor modImplementation("io.wispforest:owo-lib:${project.owo_version}")
-	include "io.wispforest:owo-sentinel:${project.owo_version}"
+	// MixinExtras bundled jar for Forge (runtime JIJ) + pure MixinExtras for compile-time annotations
+	compileOnly "io.github.llamalad7:mixinextras-common:${project.mixinextras_common_version}"
+	annotationProcessor "io.github.llamalad7:mixinextras-common:${project.mixinextras_common_version}"
+	include(implementation("io.github.llamalad7:mixinextras-forge:${project.mixinextras_forge_version}"))
+}
 
-	// https://github.com/Virtuoel/Pehkui
-	modApi("com.github.Virtuoel:Pehkui:${pehkui_version}", {exclude group: "net.fabricmc.fabric-api"})
+// Extract FFAPI's JIJ'd Fabric API modules eagerly at configuration time so loom can see
+// them when it builds the modCompileOnly classpath below. The extracted jars are SRG-named
+// on Forge and loom remaps them to Yarn for compile-time.
+def ffapiExtractDir = file('libs/ffapi')
+ffapiExtractDir.mkdirs()
+def ffapiJar = configurations.ffapiRaw.singleFile
+def ffapiStampFile = new File(ffapiExtractDir, ".ffapi-extracted.txt")
+if (!ffapiStampFile.exists() || ffapiStampFile.text.trim() != ffapiJar.name) {
+	ffapiExtractDir.listFiles()?.each { if (it.name.endsWith('.jar')) it.delete() }
+	copy {
+		from(zipTree(ffapiJar)) { include 'META-INF/jarjar/*.jar' }
+		into ffapiExtractDir
+		includeEmptyDirs = false
+		eachFile { it.relativePath = new RelativePath(true, it.name) }
+	}
+	ffapiStampFile.text = ffapiJar.name
+}
 
-	// https://github.com/bernie-g/geckolib
-	modImplementation "software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}"
+def geckolibExtractDir = file('libs/geckolib')
+geckolibExtractDir.mkdirs()
+def geckolibJar = configurations.geckolibRaw.singleFile
+def geckolibStampFile = new File(geckolibExtractDir, ".geckolib-extracted.txt")
+if (!geckolibStampFile.exists() || geckolibStampFile.text.trim() != geckolibJar.name) {
+	geckolibExtractDir.listFiles()?.each { if (it.name.endsWith('.jar')) it.delete() }
+	copy {
+		from(zipTree(geckolibJar)) { include 'META-INF/jarjar/*.jar' }
+		into geckolibExtractDir
+		includeEmptyDirs = false
+		eachFile { it.relativePath = new RelativePath(true, it.name) }
+	}
+	geckolibStampFile.text = geckolibJar.name
+}
 
-	// https://github.com/LlamaLad7/MixinExtras
-	include(implementation(annotationProcessor("com.github.llamalad7.mixinextras:mixinextras-fabric:${project.mixinextras_version}")))
+dependencies {
+	modCompileOnly fileTree(dir: ffapiExtractDir, include: '*.jar')
+	modRuntimeOnly fileTree(dir: ffapiExtractDir, include: '*.jar', exclude: [
+			'fabric-blockrenderlayer-v1-*.jar',
+			'fabric-client-tags-api-v1-*.jar',
+			'fabric-key-binding-api-v1-*.jar',
+			'fabric-model-loading-api-v1-*.jar',
+			'fabric-models-v0-*.jar',
+			'fabric-particles-v1-*.jar',
+			'fabric-renderer-api-v1-*.jar',
+			'fabric-renderer-indigo-*.jar',
+			'fabric-rendering-data-attachment-v1-*.jar',
+			'fabric-rendering-fluids-v1-*.jar',
+			'fabric-rendering-v1-*.jar',
+			'fabric-screen-api-v1-*.jar',
+			'fabric-transfer-api-v1-*.jar'
+	])
+	forgeRuntimeLibrary fileTree(dir: geckolibExtractDir, include: '*.jar')
 }
 
 processResources {
-	inputs.property "version", project.version
+	inputs.properties([
+			version          : project.version,
+			minecraft_version: project.minecraft_version,
+			forge_version    : project.forge_version
+	])
 
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version
+	filesMatching("META-INF/mods.toml") {
+		expand(
+				version          : project.version,
+				minecraft_version: project.minecraft_version,
+				forge_version    : project.forge_version
+		)
 	}
 
+	exclude("fabric.mod.json")
 	exclude("assets/arcadiandream/sounds/records/README.md")
-}
-
-loom {
-	runs {
-		datagen {
-			inherit client
-			name "Data Generation"
-			vmArg "-Dfabric-api.datagen"
-			vmArg "-Dfabric-api.datagen.output-dir=${file("src/main/generated/resources")}"
-			vmArg "-Dfabric-api.datagen.modid=${mod_id}"
-
-			runDir "build/datagen"
-		}
-	}
 }
 
 sourceSets {
 	main {
+		java {
+			exclude("net/reimaden/arcadiandream/ArcadianDreamDataGen.java")
+			exclude("net/reimaden/arcadiandream/compat/**")
+			exclude("net/reimaden/arcadiandream/datagen/**")
+		}
 		resources {
 			srcDirs += [
 					'src/main/generated/resources'
@@ -135,7 +215,7 @@ java {
 }
 
 remapSourcesJar {
-	archiveAppendix.set("${project.minecraft_version}")
+	archiveAppendix.set("${project.minecraft_version}-forge")
 }
 
 jar {

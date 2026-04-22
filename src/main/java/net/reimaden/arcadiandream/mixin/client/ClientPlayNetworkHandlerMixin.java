@@ -5,7 +5,6 @@
 
 package net.reimaden.arcadiandream.mixin.client;
 
-import dev.emi.trinkets.api.TrinketsApi;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.entity.Entity;
@@ -13,6 +12,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
+import net.reimaden.arcadiandream.integration.curios.CuriosHelper;
 import net.reimaden.arcadiandream.item.ModItems;
 import net.reimaden.arcadiandream.particle.ModParticles;
 import net.reimaden.arcadiandream.sound.ModSounds;
@@ -33,7 +33,7 @@ public abstract class ClientPlayNetworkHandlerMixin {
     @Inject(method = "getActiveTotemOfUndying", at = @At("RETURN"), cancellable = true)
     private static void arcadiandream$getExtendItem(PlayerEntity player, CallbackInfoReturnable<ItemStack> cir) {
         Item item = ModItems.EXTEND_ITEM;
-        if (TrinketsApi.getTrinketComponent(player).get().isEquipped(item)) {
+        if (CuriosHelper.isEquipped(player, item)) {
             cir.setReturnValue(item.getDefaultStack());
         }
     }

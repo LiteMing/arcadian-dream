@@ -5,8 +5,6 @@
 
 package net.reimaden.arcadiandream.entity.custom.danmaku;
 
-import dev.emi.trinkets.api.TrinketComponent;
-import dev.emi.trinkets.api.TrinketsApi;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -23,12 +21,11 @@ import net.minecraft.world.World;
 import net.reimaden.arcadiandream.ArcadianDream;
 import net.reimaden.arcadiandream.damage.ModDamageSources;
 import net.reimaden.arcadiandream.entity.custom.mob.BaseFairyEntity;
+import net.reimaden.arcadiandream.integration.curios.CuriosHelper;
 import net.reimaden.arcadiandream.item.ModItems;
 import net.reimaden.arcadiandream.particle.ModParticles;
 import net.reimaden.arcadiandream.sound.ModSounds;
 import net.reimaden.arcadiandream.statistic.ModStats;
-
-import java.util.Optional;
 
 public class BaseBulletEntity extends ThrownItemEntity {
 
@@ -231,8 +228,6 @@ public class BaseBulletEntity extends ThrownItemEntity {
     }
 
     private static boolean playerHasMagatama(LivingEntity entity) {
-        Optional<TrinketComponent> trinketComponent = TrinketsApi.getTrinketComponent(entity);
-
-        return trinketComponent.isPresent() && trinketComponent.get().isEquipped(ModItems.MAGATAMA_NECKLACE);
+        return CuriosHelper.isEquipped(entity, ModItems.MAGATAMA_NECKLACE);
     }
 }

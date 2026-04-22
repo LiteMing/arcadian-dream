@@ -35,8 +35,9 @@ public class MochiMalletItem extends ModHammerItem {
         this.attackSpeed = attackSpeedIn;
     }
 
+    // Forge uses getAttributeModifiers(EquipmentSlot, ItemStack); Fabric had (ItemStack, EquipmentSlot).
     @Override // Increase stats based on the kill counter
-    public Multimap<EntityAttribute, EntityAttributeModifier> getAttributeModifiers(ItemStack stack, EquipmentSlot slot) {
+    public Multimap<EntityAttribute, EntityAttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
         final Multimap<EntityAttribute, EntityAttributeModifier> multimap = HashMultimap.create();
 
         if (slot == EquipmentSlot.MAINHAND) {

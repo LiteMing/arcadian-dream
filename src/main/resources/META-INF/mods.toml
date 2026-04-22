@@ -1,0 +1,43 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "EUPL-1.2-or-later, CC-BY-SA-4.0"
+issueTrackerURL = "https://github.com/Maxmani/arcadian-dream/issues"
+
+[[mods]]
+modId = "arcadiandream"
+version = "${version}"
+displayName = "Arcadian Dream"
+displayURL = "https://modrinth.com/mod/arcadian-dream"
+logoFile = "assets/arcadiandream/icon.png"
+authors = "Maxmani"
+description = '''
+A Touhou mod for modern versions.
+'''
+
+[[dependencies.arcadiandream]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.arcadiandream]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.arcadiandream]]
+modId = "curios"
+mandatory = true
+versionRange = "[5,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.arcadiandream]]
+modId = "pehkui"
+mandatory = true
+versionRange = "[3.8.2,)"
+ordering = "AFTER"
+side = "BOTH"

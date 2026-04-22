@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "arcadiandream:block/onbashira_pillar"
+      }
+    }
+  ]
+}

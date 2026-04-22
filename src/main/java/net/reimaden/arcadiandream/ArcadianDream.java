@@ -5,7 +5,6 @@
 
 package net.reimaden.arcadiandream;
 
-import net.fabricmc.api.ModInitializer;
 import net.reimaden.arcadiandream.advancement.ModCriteria;
 import net.reimaden.arcadiandream.block.ModBlocks;
 import net.reimaden.arcadiandream.block.ModDispenserBehavior;
@@ -18,6 +17,7 @@ import net.reimaden.arcadiandream.entity.ModAttributes;
 import net.reimaden.arcadiandream.entity.ModEntities;
 import net.reimaden.arcadiandream.event.ModEvents;
 import net.reimaden.arcadiandream.gui.ModScreenHandlers;
+import net.reimaden.arcadiandream.integration.curios.CuriosHelper;
 import net.reimaden.arcadiandream.item.ModItemGroups;
 import net.reimaden.arcadiandream.item.ModItems;
 import net.reimaden.arcadiandream.loot.ModLootTableModifiers;
@@ -32,19 +32,26 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.bernie.geckolib.GeckoLib;
 
-public class ArcadianDream implements ModInitializer {
+public class ArcadianDream {
 
 	public static final String MOD_ID = "arcadiandream";
 	public static final String MOD_NAME = "Arcadian Dream";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 	public static final ArcadianDreamConfig CONFIG = ArcadianDreamConfig.createAndLoad();
+	private static final boolean FORGE_RUNTIME = isClassPresent("net.minecraftforge.fml.loading.FMLLoader");
 
-	@Override
+	public static boolean isForgeRuntime() {
+		return FORGE_RUNTIME;
+	}
+
 	public void onInitialize() {
 		LOGGER.info("Initializing, please watch warmly until it is ready.");
 
-		ModItemGroups.register();
+		if (!FORGE_RUNTIME) {
+			ModItemGroups.register();
+		}
 		ModItems.register();
+		CuriosHelper.registerCurios();
 		ModBlocks.register();
 		ModPaintings.register();
 		ModEntities.register();
@@ -68,5 +75,14 @@ public class ArcadianDream implements ModInitializer {
 
 		GeckoLib.initialize();
 		ModAttributes.register();
+	}
+
+	private static boolean isClassPresent(String className) {
+		try {
+			Class.forName(className, false, ArcadianDream.class.getClassLoader());
+			return true;
+		} catch (ClassNotFoundException ignored) {
+			return false;
+		}
 	}
 }

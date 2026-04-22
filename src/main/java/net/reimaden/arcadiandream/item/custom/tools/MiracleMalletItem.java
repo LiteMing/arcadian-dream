@@ -22,6 +22,8 @@ import virtuoel.pehkui.api.ScaleData;
 import virtuoel.pehkui.api.ScaleType;
 import virtuoel.pehkui.api.ScaleTypes;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -29,6 +31,9 @@ import java.util.function.Predicate;
 
 public class MiracleMalletItem extends ModHammerItem {
 
+    // Pehkui's published binary still exposes intermediary entity signatures, so
+    // invoke getScaleData reflectively from the named dev environment.
+    private static final Method getScaleDataMethod = resolveGetScaleDataMethod();
     private static final Set<ScaleType> scaleTypes = new HashSet<>();
     private static final Set<ScaleType> bulletScaleTypes = new HashSet<>();
     private static final int defaultScale = 1;
@@ -62,11 +67,11 @@ public class MiracleMalletItem extends ModHammerItem {
                 // Scale bullet
                 Entity entity = result.getEntity();
 
-                ScaleData scale = ScaleTypes.WIDTH.getScaleData(entity);
+                ScaleData scale = getScaleData(ScaleTypes.WIDTH, entity);
                 float pitch = scale.getScale();
 
                 bulletScaleTypes.forEach(scaleType -> {
-                    ScaleData data = scaleType.getScaleData(entity);
+                    ScaleData data = getScaleData(scaleType, entity);
                     if (data.getScale() < maxScale) {
                         data.setScale(data.getScale() + 0.75f);
                     }
@@ -81,12 +86,12 @@ public class MiracleMalletItem extends ModHammerItem {
                 return TypedActionResult.pass(stack);
             } else if (user.isSneaking()) {
                 // Scale self
-                ScaleData hitbox = ScaleTypes.HITBOX_WIDTH.getScaleData(user);
-                ScaleData visibility = ScaleTypes.VISIBILITY.getScaleData(user);
+                ScaleData hitbox = getScaleData(ScaleTypes.HITBOX_WIDTH, user);
+                ScaleData visibility = getScaleData(ScaleTypes.VISIBILITY, user);
                 AtomicBoolean isScaled = new AtomicBoolean();
 
                 scaleTypes.forEach(scaleType -> {
-                    ScaleData data = scaleType.getScaleData(user);
+                    ScaleData data = getScaleData(scaleType, user);
                     if (data.getScale() != scale) {
                         data.setScale(scale);
                         hitbox.setScale(hitboxScale);
@@ -123,5 +128,24 @@ public class MiracleMalletItem extends ModHammerItem {
     private static void incrementStatAndDamageStack(PlayerEntity user, Hand hand, ItemStack stack) {
         user.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
         stack.damage(1, user, e -> e.sendToolBreakStatus(hand));
+    }
+
+    private static Method resolveGetScaleDataMethod() {
+        for (Method method : ScaleType.class.getMethods()) {
+            if (method.getName().equals("getScaleData") && method.getParameterCount() == 1) {
+                method.setAccessible(true);
+                return method;
+            }
+        }
+
+        throw new IllegalStateException("Failed to locate Pehkui ScaleType#getScaleData");
+    }
+
+    private static ScaleData getScaleData(ScaleType scaleType, Entity entity) {
+        try {
+            return (ScaleData) getScaleDataMethod.invoke(scaleType, entity);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            throw new IllegalStateException("Failed to access Pehkui scale data for " + entity.getType(), e);
+        }
     }
 }

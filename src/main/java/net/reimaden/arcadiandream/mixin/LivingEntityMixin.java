@@ -5,8 +5,6 @@
 
 package net.reimaden.arcadiandream.mixin;
 
-import dev.emi.trinkets.api.SlotReference;
-import dev.emi.trinkets.api.TrinketsApi;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -34,6 +32,7 @@ import net.reimaden.arcadiandream.ArcadianDream;
 import net.reimaden.arcadiandream.advancement.ModCriteria;
 import net.reimaden.arcadiandream.effect.ModEffects;
 import net.reimaden.arcadiandream.entity.custom.danmaku.BaseBulletEntity;
+import net.reimaden.arcadiandream.integration.curios.CuriosHelper;
 import net.reimaden.arcadiandream.item.ModItems;
 import net.reimaden.arcadiandream.item.ModToolMaterials;
 import net.reimaden.arcadiandream.statistic.ModStats;
@@ -45,8 +44,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.List;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity {
@@ -65,7 +62,7 @@ public abstract class LivingEntityMixin extends Entity {
             final Item item = ModItems.EXTEND_ITEM;
             int cancelled = 0;
 
-            if (TrinketsApi.getTrinketComponent(entity).get().isEquipped(item)) {
+            if (CuriosHelper.isEquipped(entity, item)) {
 
                 // Do the usual Totem stuff
                 entity.setHealth(entity.getMaxHealth());
@@ -90,14 +87,9 @@ public abstract class LivingEntityMixin extends Entity {
                 }
 
                 // Remove item
-                if (TrinketsApi.getTrinketComponent(entity).isPresent()) {
-                    List<Pair<SlotReference, ItemStack>> list = TrinketsApi.getTrinketComponent(entity).get().getEquipped(item);
-                    if (list.size() > 0) {
-                        ItemStack itemStack = list.get(0).getRight();
-                        if (itemStack != null) {
-                            itemStack.decrement(1);
-                        }
-                    }
+                ItemStack itemStack = CuriosHelper.getFirstEquippedStack(entity, item);
+                if (!itemStack.isEmpty()) {
+                    itemStack.decrement(1);
                 }
             }
             if (entity instanceof ServerPlayerEntity serverPlayerEntity) {

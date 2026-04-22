@@ -5,18 +5,23 @@
 
 package net.reimaden.arcadiandream.mixin.client;
 
-import dev.emi.trinkets.api.TrinketsApi;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.projectile.ProjectileUtil;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.reimaden.arcadiandream.entity.custom.danmaku.BaseBulletEntity;
+import net.reimaden.arcadiandream.integration.curios.CuriosHelper;
 import net.reimaden.arcadiandream.item.ModItems;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import java.util.function.Predicate;
 
@@ -25,16 +30,19 @@ public class GameRendererMixin {
 
     @Shadow @Final MinecraftClient client;
 
-    @ModifyArg(method = "updateTargetedEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/projectile/ProjectileUtil;raycast(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Box;Ljava/util/function/Predicate;D)Lnet/minecraft/util/hit/EntityHitResult;"), index = 4)
-    private Predicate<Entity> arcadiandream$ignoreBullets(Predicate<Entity> original) {
+    @WrapOperation(method = "updateTargetedEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/projectile/ProjectileUtil;raycast(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Box;Ljava/util/function/Predicate;D)Lnet/minecraft/util/hit/EntityHitResult;"))
+    private EntityHitResult arcadiandream$ignoreBullets(Entity entity, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate, double maxDistance, Operation<EntityHitResult> original) {
         final ClientPlayerEntity player = client.player;
-        if (player == null) return original;
-
-        //noinspection OptionalGetWithoutIsPresent
-        if (TrinketsApi.getTrinketComponent(player).get().isEquipped(ModItems.MAGATAMA_NECKLACE)
-                && player.getItemCooldownManager().getCooldownProgress(ModItems.MAGATAMA_NECKLACE, 0.0f) == 0) {
-            return original;
+        if (player == null) {
+            return original.call(entity, min, max, box, predicate, maxDistance);
         }
-        return entity -> !entity.isSpectator() && entity.canHit() && !(entity instanceof BaseBulletEntity);
+
+        if (CuriosHelper.isEquipped(player, ModItems.MAGATAMA_NECKLACE)
+                && player.getItemCooldownManager().getCooldownProgress(ModItems.MAGATAMA_NECKLACE, 0.0f) == 0) {
+            return original.call(entity, min, max, box, predicate, maxDistance);
+        }
+
+        Predicate<Entity> filteredPredicate = hitEntity -> !hitEntity.isSpectator() && hitEntity.canHit() && !(hitEntity instanceof BaseBulletEntity);
+        return original.call(entity, min, max, box, filteredPredicate, maxDistance);
     }
 }

@@ -16,10 +16,10 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.reimaden.arcadiandream.entity.client.armor.OrdinaryArmorRenderer;
 import net.reimaden.arcadiandream.item.ModItems;
 import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.RenderProvider;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -31,43 +31,31 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 public class OrdinaryArmorItem extends ArmorItem implements GeoItem {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    // 修改: 移除了使用 GeoItem.makeRenderer(this) 的方式
-    private final Supplier<Object> renderProvider = this::createRenderProvider;
 
     public OrdinaryArmorItem(ArmorMaterial material, Type type, Settings settings) {
         super(material, type, settings);
     }
 
-    // 新增方法: 创建自定义的 RenderProvider
-    private Object createRenderProvider() {
-        return new RenderProvider() {
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new IClientItemExtensions() {
             private GeoArmorRenderer<OrdinaryArmorItem> renderer;
 
             @Override
-            public BipedEntityModel<LivingEntity> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack, EquipmentSlot equipmentSlot, BipedEntityModel<LivingEntity> original) {
-                if (renderer == null)
+            public BipedEntityModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack, EquipmentSlot equipmentSlot, BipedEntityModel<?> original) {
+                if (renderer == null) {
                     renderer = new OrdinaryArmorRenderer();
-
-                renderer.prepForRender(livingEntity, itemStack, equipmentSlot, original);
-
+                }
+                @SuppressWarnings("unchecked")
+                BipedEntityModel<LivingEntity> castOriginal = (BipedEntityModel<LivingEntity>) original;
+                renderer.prepForRender(livingEntity, itemStack, equipmentSlot, castOriginal);
                 return renderer;
             }
-        };
-    }
-
-    @Override
-    public void createRenderer(Consumer<Object> consumer) {
-        consumer.accept(this.renderProvider.get());
-    }
-
-    @Override
-    public Supplier<Object> getRenderProvider() {
-        return renderProvider;
+        });
     }
 
     @Override

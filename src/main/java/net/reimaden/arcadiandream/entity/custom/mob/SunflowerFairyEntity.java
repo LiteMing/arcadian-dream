@@ -6,9 +6,6 @@
 package net.reimaden.arcadiandream.entity.custom.mob;
 
 import com.google.common.collect.ImmutableList;
-import dev.emi.trinkets.api.SlotReference;
-import dev.emi.trinkets.api.TrinketComponent;
-import dev.emi.trinkets.api.TrinketsApi;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -33,13 +30,11 @@ import net.reimaden.arcadiandream.entity.custom.danmaku.BaseBulletEntity;
 import net.reimaden.arcadiandream.entity.custom.danmaku.CircleBulletEntity;
 import net.reimaden.arcadiandream.entity.custom.danmaku.PelletBulletEntity;
 import net.reimaden.arcadiandream.entity.custom.danmaku.StarBulletEntity;
+import net.reimaden.arcadiandream.integration.curios.CuriosHelper;
 import net.reimaden.arcadiandream.item.ModItems;
 import net.reimaden.arcadiandream.item.custom.danmaku.MobBulletPatterns;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
-import java.util.Optional;
 
 public class SunflowerFairyEntity extends BaseFairyEntity {
 
@@ -71,17 +66,10 @@ public class SunflowerFairyEntity extends BaseFairyEntity {
     }
 
     private boolean isTarget(LivingEntity entity) {
-        Optional<TrinketComponent> trinketComponent = TrinketsApi.getTrinketComponent(entity);
-
-        if (trinketComponent.isEmpty()) return true;
-
-        List<Pair<SlotReference, ItemStack>> list = trinketComponent.get().getEquipped(ModItems.FAIRY_CHARM);
-        if (list.size() > 0) {
-            ItemStack stack = list.get(0).getRight();
-            if (stack != null) {
-                NbtCompound nbt = stack.getOrCreateNbt();
-                return nbt.getInt("mode") == 1;
-            }
+        ItemStack stack = CuriosHelper.getFirstEquippedStack(entity, ModItems.FAIRY_CHARM);
+        if (!stack.isEmpty()) {
+            NbtCompound nbt = stack.getOrCreateNbt();
+            return nbt.getInt("mode") == 1;
         }
 
         return true;

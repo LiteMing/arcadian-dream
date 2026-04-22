@@ -31,3 +31,10 @@ bin/
 # fabric
 
 run/
+
+# forge port: auto-extracted FFAPI JIJ modules
+
+libs/ffapi/
+libs/geckolib/
+/gradle-*.zip
+/FAILURE

@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "arcadiandream:block/danmaku_crafting_table"
+      }
+    }
+  ]
+}

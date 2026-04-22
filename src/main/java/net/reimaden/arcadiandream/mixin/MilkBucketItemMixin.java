@@ -5,11 +5,11 @@
 
 package net.reimaden.arcadiandream.mixin;
 
-import net.fabricmc.fabric.api.tag.convention.v1.TagUtil;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MilkBucketItem;
+import net.minecraft.registry.Registries;
 import net.minecraft.world.World;
 import net.reimaden.arcadiandream.util.ModTags;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,27 +25,33 @@ import java.util.List;
 public class MilkBucketItemMixin {
 
     @Unique
-    private List<StatusEffectInstance> arcadiandream$storedEffects;
+    private final ThreadLocal<List<StatusEffectInstance>> arcadiandream$storedEffects = new ThreadLocal<>();
 
-    @Inject(method = "finishUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;clearStatusEffects()Z", shift = At.Shift.BEFORE))
+    @Inject(method = "finishUsing", at = @At("HEAD"))
     private void arcadiandream$storeEffects(ItemStack stack, World world, LivingEntity user, CallbackInfoReturnable<ItemStack> cir) {
         ArrayList<StatusEffectInstance> list = new ArrayList<>();
 
         for (StatusEffectInstance effect : user.getStatusEffects()) {
-            if (TagUtil.isIn(ModTags.StatusEffects.UNREMOVABLE, effect.getEffectType())) {
+            if (Registries.STATUS_EFFECT.getEntry(effect.getEffectType()).isIn(ModTags.StatusEffects.UNREMOVABLE)) {
                 list.add(effect);
             }
         }
 
-        arcadiandream$storedEffects = list;
+        this.arcadiandream$storedEffects.set(list);
     }
 
-    @Inject(method = "finishUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;clearStatusEffects()Z", shift = At.Shift.AFTER))
+    @Inject(method = "finishUsing", at = @At("RETURN"))
     private void arcadiandream$restoreEffects(ItemStack stack, World world, LivingEntity user, CallbackInfoReturnable<ItemStack> cir) {
-        for (StatusEffectInstance effect : arcadiandream$storedEffects) {
+        List<StatusEffectInstance> storedEffects = this.arcadiandream$storedEffects.get();
+        if (storedEffects == null || storedEffects.isEmpty()) {
+            this.arcadiandream$storedEffects.remove();
+            return;
+        }
+
+        for (StatusEffectInstance effect : storedEffects) {
             user.addStatusEffect(effect);
         }
 
-        arcadiandream$storedEffects = null;
+        this.arcadiandream$storedEffects.remove();
     }
 }

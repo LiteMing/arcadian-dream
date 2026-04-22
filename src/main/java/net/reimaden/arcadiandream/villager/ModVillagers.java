@@ -24,11 +24,15 @@ import net.minecraft.village.VillagerProfession;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.reimaden.arcadiandream.ArcadianDream;
 import net.reimaden.arcadiandream.block.ModBlocks;
+import net.reimaden.arcadiandream.forge.ForgeRegistryBridge;
 import net.reimaden.arcadiandream.item.ModItems;
 import net.reimaden.arcadiandream.item.custom.danmaku.BaseShotItem;
 import net.reimaden.arcadiandream.sound.ModSounds;
 import net.reimaden.arcadiandream.util.ColorMap;
 import net.reimaden.arcadiandream.util.ModTags;
+
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @SuppressWarnings("unused")
 public class ModVillagers {
@@ -50,29 +54,59 @@ public class ModVillagers {
     private static final float HIGH_PRICE_MULTIPLIER = 0.2f;
 
     private static final Random RANDOM = Random.create();
+    private static boolean bootstrapped;
 
     private static final String ANTIQUARIAN_NAME = "antiquarian";
-    public static final PointOfInterestType ANTIQUARIAN_POI = registerPOI(ANTIQUARIAN_NAME, ModBlocks.DANMAKU_CRAFTING_TABLE);
-    public static final VillagerProfession ANTIQUARIAN = registerProfession(ANTIQUARIAN_NAME,
-            RegistryKey.of(Registries.POINT_OF_INTEREST_TYPE.getKey(), new Identifier(ArcadianDream.MOD_ID, ANTIQUARIAN_NAME)),
-            ModSounds.ENTITY_VILLAGER_WORK_ANTIQUARIAN);
+    public static PointOfInterestType ANTIQUARIAN_POI;
+    public static VillagerProfession ANTIQUARIAN;
 
-    @SuppressWarnings("SameParameterValue")
-    private static VillagerProfession registerProfession(String name, RegistryKey<PointOfInterestType> type, SoundEvent workSound) {
-        return Registry.register(Registries.VILLAGER_PROFESSION, new Identifier(ArcadianDream.MOD_ID, name),
-                new VillagerProfession(name, e -> e.matchesKey(type), e -> e.matchesKey(type), ImmutableSet.of(), ImmutableSet.of(), workSound));
+    public static void bootstrap() {
+        if (bootstrapped) {
+            return;
+        }
+
+        bootstrapped = true;
+        ModBlocks.bootstrap();
+        ModSounds.bootstrap();
+        registerPOI(ANTIQUARIAN_NAME, () -> ModBlocks.DANMAKU_CRAFTING_TABLE, value -> ANTIQUARIAN_POI = value);
+        registerProfession(ANTIQUARIAN_NAME, poiKey(ANTIQUARIAN_NAME), () -> ModSounds.ENTITY_VILLAGER_WORK_ANTIQUARIAN, value -> ANTIQUARIAN = value);
     }
 
     @SuppressWarnings("SameParameterValue")
-    private static PointOfInterestType registerPOI(String name, Block block) {
-        return PointOfInterestHelper.register(new Identifier(ArcadianDream.MOD_ID, name),
-                1, 1, ImmutableSet.copyOf(block.getStateManager().getStates()));
+    private static void registerProfession(String name, RegistryKey<PointOfInterestType> type, Supplier<SoundEvent> workSound, Consumer<VillagerProfession> setter) {
+        Supplier<VillagerProfession> factory = () -> new VillagerProfession(name, e -> e.matchesKey(type), e -> e.matchesKey(type),
+                ImmutableSet.of(), ImmutableSet.of(), workSound.get());
+
+        if (ArcadianDream.isForgeRuntime()) {
+            ForgeRegistryBridge.registerVillagerProfession(name, factory, setter);
+            return;
+        }
+
+        setter.accept(Registry.register(Registries.VILLAGER_PROFESSION, new Identifier(ArcadianDream.MOD_ID, name), factory.get()));
+    }
+
+    @SuppressWarnings("SameParameterValue")
+    private static void registerPOI(String name, Supplier<Block> block, Consumer<PointOfInterestType> setter) {
+        if (ArcadianDream.isForgeRuntime()) {
+            ForgeRegistryBridge.registerPointOfInterestType(name,
+                    () -> new PointOfInterestType(ImmutableSet.copyOf(block.get().getStateManager().getStates()), 1, 1),
+                    setter);
+            return;
+        }
+
+        setter.accept(PointOfInterestHelper.register(new Identifier(ArcadianDream.MOD_ID, name), 1, 1,
+                ImmutableSet.copyOf(block.get().getStateManager().getStates())));
     }
 
     public static void register() {
+        bootstrap();
         ArcadianDream.LOGGER.debug("Registering villagers for " + ArcadianDream.MOD_ID);
         registerTrades();
         registerWanderingTraderTrades();
+    }
+
+    private static RegistryKey<PointOfInterestType> poiKey(String name) {
+        return RegistryKey.of(Registries.POINT_OF_INTEREST_TYPE.getKey(), new Identifier(ArcadianDream.MOD_ID, name));
     }
 
     @SuppressWarnings("CodeBlock2Expr")

@@ -38,23 +38,19 @@
   },
   "item.armor.equip_ordinary": {
     "sounds": [
-      "item/armor/equip_leather1",
-      "item/armor/equip_leather2",
-      "item/armor/equip_leather3",
-      "item/armor/equip_leather4",
-      "item/armor/equip_leather5",
-      "item/armor/equip_leather6"
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.item.armor.equip_ordinary"
   },
   "item.armor.equip_makaite": {
     "sounds": [
-      "item/armor/equip_iron1",
-      "item/armor/equip_iron2",
-      "item/armor/equip_iron3",
-      "item/armor/equip_iron4",
-      "item/armor/equip_iron5",
-      "item/armor/equip_iron6"
+      {
+        "name": "minecraft:item.armor.equip_iron",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.item.armor.equip_makaite"
   },
@@ -66,10 +62,10 @@
   },
   "block.onbashira.add_item": {
     "sounds": [
-      "entity/itemframe/add_item1",
-      "entity/itemframe/add_item2",
-      "entity/itemframe/add_item3",
-      "entity/itemframe/add_item4"
+      {
+        "name": "minecraft:entity.item_frame.add_item",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.block.onbashira.add_item"
   },
@@ -81,9 +77,10 @@
   },
   "block.onbashira.create": {
     "sounds": [
-      "entity/leashknot/place1",
-      "entity/leashknot/place2",
-      "entity/leashknot/place3"
+      {
+        "name": "minecraft:entity.leash_knot.place",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.block.onbashira.create"
   },
@@ -95,10 +92,10 @@
   },
   "item.ibuki_gourd.fill": {
     "sounds": [
-      "item/bottle/fill1",
-      "item/bottle/fill2",
-      "item/bottle/fill3",
-      "item/bottle/fill4"
+      {
+        "name": "minecraft:item.bottle.fill",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.item.ibuki_gourd.fill"
   },
@@ -110,28 +107,36 @@
   },
   "item.death_scythe.teleport": {
     "sounds": [
-      "mob/endermen/portal",
-      "mob/endermen/portal2"
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.item.death_scythe.teleport"
   },
   "item.death_scythe.teleport_generic": {
     "sounds": [
-      "mob/endermen/portal",
-      "mob/endermen/portal2"
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.item.death_scythe.teleport_generic"
   },
   "item.hourai_elixir.use": {
     "sounds": [
-      "mob/guardian/curse"
+      {
+        "name": "minecraft:entity.elder_guardian.curse",
+        "type": "event"
+      }
     ]
   },
   "entity.generic.resurrect": {
     "sounds": [
       {
-        "name": "mob/wither/death",
-        "pitch": 2,
+        "name": "minecraft:entity.wither.death",
+        "type": "event",
+        "pitch": 2.0,
         "volume": 0.7
       }
     ],
@@ -145,25 +150,28 @@
   },
   "entity.fairy.ambient": {
     "sounds": [
-      "mob/bat/idle1",
-      "mob/bat/idle2",
-      "mob/bat/idle3",
-      "mob/bat/idle4"
+      {
+        "name": "minecraft:entity.bat.ambient",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.entity.fairy.ambient"
   },
   "entity.fairy.death": {
     "sounds": [
-      "mob/bat/death"
+      {
+        "name": "minecraft:entity.bat.death",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.entity.fairy.death"
   },
   "entity.fairy.hurt": {
     "sounds": [
-      "mob/bat/hurt1",
-      "mob/bat/hurt2",
-      "mob/bat/hurt3",
-      "mob/bat/hurt4"
+      {
+        "name": "minecraft:entity.bat.hurt",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.entity.fairy.hurt"
   },
@@ -187,59 +195,36 @@
   },
   "item.hihiirokane.autosmelt.on": {
     "sounds": [
-      "mob/ghast/fireball4"
+      {
+        "name": "minecraft:entity.ghast.shoot",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.item.hihiirokane.autosmelt.on"
   },
   "item.hihiirokane.autosmelt.off": {
     "sounds": [
-      "random/fizz"
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.item.hihiirokane.autosmelt.off"
   },
   "item.fairy_charm.use": {
     "sounds": [
-      "random/orb"
+      {
+        "name": "minecraft:entity.experience_orb.pickup",
+        "type": "event"
+      }
     ],
     "subtitle": "arcadiandream.subtitles.item.fairy_charm.use"
   },
   "item.armor.equip_hihiirokane": {
     "sounds": [
       {
-        "name": "item/armor/equip_netherite1",
-        "volume": 0.8
-      },
-      {
-        "name": "item/armor/equip_netherite1",
-        "pitch": 0.9,
-        "volume": 0.8
-      },
-      {
-        "name": "item/armor/equip_netherite2",
-        "volume": 0.8
-      },
-      {
-        "name": "item/armor/equip_netherite2",
-        "pitch": 0.9,
-        "volume": 0.8
-      },
-      {
-        "name": "item/armor/equip_netherite3",
-        "volume": 0.8
-      },
-      {
-        "name": "item/armor/equip_netherite3",
-        "pitch": 0.9,
-        "volume": 0.8
-      },
-      {
-        "name": "item/armor/equip_netherite4",
-        "volume": 0.8
-      },
-      {
-        "name": "item/armor/equip_netherite4",
-        "pitch": 0.9,
-        "volume": 0.8
+        "name": "minecraft:item.armor.equip_netherite",
+        "type": "event"
       }
     ],
     "subtitle": "arcadiandream.subtitles.item.armor.equip_hihiirokane"

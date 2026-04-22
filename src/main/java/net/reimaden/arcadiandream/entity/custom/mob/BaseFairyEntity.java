@@ -6,9 +6,6 @@
 package net.reimaden.arcadiandream.entity.custom.mob;
 
 import com.google.common.collect.ImmutableList;
-import dev.emi.trinkets.api.SlotReference;
-import dev.emi.trinkets.api.TrinketComponent;
-import dev.emi.trinkets.api.TrinketsApi;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.control.FlightMoveControl;
@@ -41,6 +38,7 @@ import net.reimaden.arcadiandream.entity.ModEntities;
 import net.reimaden.arcadiandream.entity.custom.DanmakuMob;
 import net.reimaden.arcadiandream.entity.custom.danmaku.BaseBulletEntity;
 import net.reimaden.arcadiandream.entity.custom.danmaku.CircleBulletEntity;
+import net.reimaden.arcadiandream.integration.curios.CuriosHelper;
 import net.reimaden.arcadiandream.item.ModItems;
 import net.reimaden.arcadiandream.sound.ModSounds;
 import net.reimaden.arcadiandream.util.ColorMap;
@@ -55,7 +53,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -251,17 +248,10 @@ public class BaseFairyEntity extends HostileEntity implements GeoEntity, Danmaku
         if (!ArcadianDream.CONFIG.fairyCharmOptions.canPreventSpawning()) return false;
 
         PlayerEntity closestPlayer = world.getClosestPlayer(pos.getX(), pos.getY(), pos.getZ(), ArcadianDream.CONFIG.fairyCharmOptions.distance(), false);
-        Optional<TrinketComponent> trinketComponent = TrinketsApi.getTrinketComponent(closestPlayer);
-
-        if (trinketComponent.isEmpty()) return false;
-
-        List<Pair<SlotReference, ItemStack>> list = trinketComponent.get().getEquipped(ModItems.FAIRY_CHARM);
-        if (list.size() > 0) {
-            ItemStack stack = list.get(0).getRight();
-            if (stack != null) {
-                NbtCompound nbt = stack.getOrCreateNbt();
-                return closestPlayer != null && (nbt.getInt("mode") >= 1);
-            }
+        ItemStack stack = CuriosHelper.getFirstEquippedStack(closestPlayer, ModItems.FAIRY_CHARM);
+        if (!stack.isEmpty()) {
+            NbtCompound nbt = stack.getOrCreateNbt();
+            return nbt.getInt("mode") >= 1;
         }
 
         return false;

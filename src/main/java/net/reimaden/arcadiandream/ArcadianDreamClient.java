@@ -5,7 +5,6 @@
 
 package net.reimaden.arcadiandream;
 
-import net.fabricmc.api.ClientModInitializer;
 import net.reimaden.arcadiandream.block.client.ModBlockRenderLayers;
 import net.reimaden.arcadiandream.block.entity.client.ModBlockEntityRenderer;
 import net.reimaden.arcadiandream.entity.client.ModEntityRenderers;
@@ -18,9 +17,8 @@ import net.reimaden.arcadiandream.particle.ModParticles;
 import net.reimaden.arcadiandream.util.client.ModModelPredicateProvider;
 import net.reimaden.arcadiandream.util.client.ModColorProviders;
 
-public class ArcadianDreamClient implements ClientModInitializer {
+public class ArcadianDreamClient {
 
-    @Override
     public void onInitializeClient() {
         ModEntityRenderers.register();
         ModParticles.registerClient();
